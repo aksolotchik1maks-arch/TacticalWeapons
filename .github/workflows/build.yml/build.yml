@@ -1,0 +1,36 @@
+
+name: Build Tactical Weapons
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '6.8.3'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip TacticalWeapons-1.0.0-build-ready.zip -d project
+
+      - name: Build mod
+        working-directory: project
+        run: gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TacticalWeapons-1.0.0
+          path: project/build/libs/*.jar
